@@ -35,13 +35,22 @@
                                     Sil
                                 </button>
                             </form>
+                            <form asp-action="Guncelle" method="post" enctype="multipart/form-data" class="mt-2">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="file" name="file" class="form-control form-control-sm mb-2" required />
+                                <button type="submit" class="btn btn-warning btn-sm w-100">
+                                    Güncelle
+                                </button>
+                            </form>
 
                         </div>
                     </div>
                 </div>
+
             }
         }
 
 
     </div>
+
 </div>

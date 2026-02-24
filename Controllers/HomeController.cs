@@ -39,6 +39,40 @@ namespace Web.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> Guncelle(int id, IFormFile file)
+        {
+            var resim = Veritabani.Resim.FirstOrDefault(x => x.Id == id);
+
+            if (resim == null || file == null || file.Length == 0)
+                return RedirectToAction("Index");
+
+            // Eski dosyayı sil
+            var eskiDosyaAdi = Path.GetFileName(resim.ResimUrl);
+            var eskiYol = Path.Combine(Directory.GetCurrentDirectory(),
+                                        "wwwroot/images",
+                                        eskiDosyaAdi);
+
+            if (System.IO.File.Exists(eskiYol))
+                System.IO.File.Delete(eskiYol);
+
+            // Yeni dosyayı kaydet
+            var yeniDosyaAdi = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+            var yeniYol = Path.Combine(Directory.GetCurrentDirectory(),
+                                       "wwwroot/images",
+                                       yeniDosyaAdi);
+
+            using (var stream = new FileStream(yeniYol, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // Url güncelle
+            resim.ResimUrl = "/images/" + yeniDosyaAdi;
+
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
         public IActionResult Sil(int id)
         {
             var resim = Veritabani.Resim.FirstOrDefault(x => x.Id == id);
